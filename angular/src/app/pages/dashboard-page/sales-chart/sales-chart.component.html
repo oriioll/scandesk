@@ -1,0 +1,10 @@
+<section class="graph">
+    <div class="graph-heading">
+        <h4>Sales</h4>
+        <p class="graph-subtitle">Revenue · Last 7 days</p>
+    </div>
+    <div class="canvas-wrap">
+        <!-- Chart.js draws the sales of the last 7 days on this canvas. -->
+        <canvas baseChart [data]="chartData()" [type]="salesChartType" [options]="options()"></canvas>
+    </div>
+</section>

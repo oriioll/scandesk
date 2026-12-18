@@ -28,8 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/kpis', [DashboardController::class, 'kpis']);
         // GET /dashboard/doughnut-graph - Gets the stats for the doughnut-graph of the current user
         Route::get('/doughnut-graph', [DashboardController::class, 'doughnutGraph']);
-        // GET /dashboard/sales-by-category - Gets the all-time sales per category of the current user
-        Route::get('/sales-by-category', [DashboardController::class, 'salesByCategory']);
+        // GET /dashboard/sales-graph - Gets the sales of the last 7 days for the sales-graph of the current user
+        Route::get('/sales-graph', [DashboardController::class, 'salesGraph']);
     });
 
     /**

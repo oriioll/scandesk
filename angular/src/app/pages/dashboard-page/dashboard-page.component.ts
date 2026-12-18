@@ -9,11 +9,12 @@ import { SkeletonComponent } from '../../shared/skeleton/skeleton.component';
 import { KPI } from '../../models/dashboard/kpi.response';
 import { DashboardService } from '../../services/dashboard.service';
 import { DoughnutChartComponent } from './doughnut-chart/doughnut-chart.component';
+import { SalesChartComponent } from './sales-chart/sales-chart.component';
 
 const EUR = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 @Component({
   selector: 'app-dashboard-page',
-  imports: [Kpi, DashboardFeature, SkeletonComponent, DoughnutChartComponent],
+  imports: [Kpi, DashboardFeature, SkeletonComponent, DoughnutChartComponent, SalesChartComponent],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.css',
 })
