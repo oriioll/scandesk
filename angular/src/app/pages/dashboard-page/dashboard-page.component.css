@@ -30,8 +30,16 @@
 
 .graphs {
     margin-top: 1rem;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
+}
+
+/* Below this width two charts side by side get too narrow for their legends. */
+@media (max-width: 900px) {
+    .graphs {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .kpi-skeleton {

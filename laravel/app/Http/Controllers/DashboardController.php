@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\DashboardKpiResource;
 use App\Http\Resources\DoughnutGraphResource;
+use App\Http\Resources\SalesByCategoryResource;
 use App\Services\DashboardService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -50,6 +51,21 @@ class DashboardController extends Controller
     {
         return DoughnutGraphResource::collection(
             $this->dashboardService->getCountOfProductsFromCategories($request->user()->id)
+        );
+    }
+
+    /**
+     * Return the authenticated user's all-time sales revenue and units per category.
+     * @param Request $request Authenticated request.
+     * @return AnonymousResourceCollection Collection of SalesByCategoryResource, one per category.
+     * @throws \App\Exceptions\ApiException when the sales stats cannot be retrieved.
+     * @author Oriol Plazas
+     * @since 1.0.0
+     */
+    public function salesByCategory(Request $request): AnonymousResourceCollection
+    {
+        return SalesByCategoryResource::collection(
+            $this->dashboardService->getSalesByCategory($request->user()->id)
         );
     }
 }
