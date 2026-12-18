@@ -1,0 +1,47 @@
+:host {
+    display: block;
+    height: 100%;
+    min-width: 0;
+}
+
+/* Card, matching the KPI and feature cards of the dashboard. */
+.graph {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* Taller than the old single chart: padding and subtitle now share the card. */
+    min-height: 24rem;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.graph-heading {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+}
+
+.graph-subtitle {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .graph {
+        min-height: 21rem;
+        padding: 1rem;
+    }
+}

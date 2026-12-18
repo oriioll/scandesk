@@ -107,64 +107,40 @@ class DashboardService
     }
 
     /**
-     * All-time sales revenue and units of the user's products per category, for the doughnut chart.
-     *
-     * One entry per category, including categories without sales (0 revenue and units).
-     * Sales are attributed to the product's current category, as order items do not
-     * snapshot it, and products without a category are not included in any entry.
-     * @param int $userId Owner whose sales are aggregated.
-     * @return array<int, array{categoryId: int, categoryName: string, total_revenue: string, total_units: int}> One entry per category, ordered by category name.
-     * @throws ApiException when the categories or their sales cannot be retrieved.
+     * Sales revenue and orders of the user for each of the last 7 days, for the sales chart.
+     * @param int $userId Owner whose sales are counted.
+     * @return array<int, array{date: string, total_revenue: string, total_orders: int}> One entry per day, from 6 days ago to today, with 0 sales on days without orders.
+     * @throws ApiException when the sales cannot be retrieved.
      * @author Oriol Plazas
      * @since 1.0.0
      */
-    public function getSalesByCategory(int $userId): array
+    public function getSalesGraphStats(int $userId): array
     {
         try {
-            // Left joins keep categories without sales; the owner conditions live in the
-            // ON clauses so other users' products and orders never join (and never count).
-            // Joining the products table directly also counts sales of soft-deleted products.
-            $rows = Category::query()
-                ->leftJoin('products', function ($join) use ($userId) {
-                    $join->on('products.category_id', '=', 'categories.id')
-                        ->where('products.user_id', '=', $userId);
-                })
-                ->leftJoin('orders_items', function ($join) use ($userId) {
-                    $join->on('orders_items.product_id', '=', 'products.id')
-                        ->whereExists(function ($query) use ($userId) {
-                            $query->select('orders.id')
-                                ->from('orders')
-                                ->whereColumn('orders.id', 'orders_items.order_id')
-                                ->where('orders.user_id', '=', $userId);
-                        });
-                })
-                ->select([
-                    'categories.id as category_id',
-                    'categories.name as category_name',
-                ])
-                ->selectRaw('COALESCE(SUM(orders_items.quantity * orders_items.unit_price), 0) AS total_revenue')
-                ->selectRaw('COALESCE(SUM(orders_items.quantity), 0) AS total_units')
-                ->groupBy('categories.id', 'categories.name')
-                ->orderBy('categories.name')
-                ->orderBy('categories.id')
-                ->get();
-
-            return $rows->map(fn ($row) => [
-                'categoryId'    => (int) $row->category_id,
-                'categoryName'  => $row->category_name,
-                'total_revenue' => number_format((float) $row->total_revenue, 2, '.', ''),
-                'total_units'   => (int) $row->total_units,
-            ])->all();
+            $sales_last_seven_days = [];
+            for ($i = 6; $i >= 0; $i--) {
+                $date = today()->subDays($i);
+                $day = Order::where('user_id', $userId)
+                    ->whereDate('created_at', $date)
+                    ->selectRaw('COUNT(*) AS orders, COALESCE(SUM(total_price), 0) AS revenue')
+                    ->first();
+                $sales_last_seven_days[] = [
+                    'date'          => $date->toDateString(),
+                    'total_revenue' => number_format((float) ($day->revenue ?? 0), 2, '.', ''),
+                    'total_orders'  => (int) ($day->orders ?? 0),
+                ];
+            }
+            return $sales_last_seven_days;
         } catch (QueryException | PDOException $e) {
             throw new ApiException(
-                message: 'A database error occurred while calculating the sales for categories.',
+                message: 'A database error occurred while calculating the sales of the last 7 days.',
                 errorCode: 'DATABASE_ERROR',
                 status: 500,
                 previous: $e
             );
         } catch (Throwable $e) {
             throw new ApiException(
-                message: 'An unexpected error occurred while processing the sales for categories.',
+                message: 'An unexpected error occurred while processing the sales of the last 7 days.',
                 errorCode: 'INTERNAL_SERVER_ERROR',
                 status: 500,
                 previous: $e

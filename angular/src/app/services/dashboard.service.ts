@@ -6,7 +6,7 @@ import { ApiResponse } from '../models/shared/api.response';
 import { AccessTokenService } from './access_token.service';
 import { KPI } from '../models/dashboard/kpi.response';
 import { DoughnutGraph } from '../models/dashboard/doughnut-graph.response';
-import { SalesByCategory } from '../models/dashboard/sales-by-category.response';
+import { SalesGraph } from '../models/dashboard/sales-graph.response';
 
 /**
  * Retrieve dashboard KPI data from the API.
@@ -63,14 +63,14 @@ export class DashboardService {
   }
 
   /**
-   * Handles an API request to get the all-time sales per category
-   * @returns Observable<SalesByCategory[]> With the sales stats for each category
+   * Handles an API request to get all the data for the sales graph
+   * @returns Observable<SalesGraph[]> With all the data for SalesGraph
    * @author Oriol Plazas
    * @since 1.0.0
    */
-  public getSalesByCategory(): Observable<SalesByCategory[]> {
+  public getSalesGraphStats(): Observable<SalesGraph[]> {
     return this.http
-      .get<ApiResponse<SalesByCategory[]>>(`${this.apiBaseUrl}/dashboard/sales-by-category`, {
+      .get<ApiResponse<SalesGraph[]>>(`${this.apiBaseUrl}/dashboard/sales-graph`, {
         headers: { Authorization: `Bearer ${this.accessTokenService.getToken()}` },
       })
       .pipe(map((res) => res.data)); //Remove data from api response

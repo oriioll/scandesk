@@ -39,29 +39,6 @@
     min-width: 0;
 }
 
-/* Empty and error states keep the card height. */
-.chart-state {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: .25rem;
-    text-align: center;
-}
-
-.chart-state-title {
-    font-family: var(--font-heading);
-    font-size: var(--text-lg);
-    font-weight: 600;
-}
-
-.chart-state-text {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-}
-
 @media (max-width: 900px) {
     .graph {
         min-height: 21rem;
