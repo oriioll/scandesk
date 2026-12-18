@@ -1,8 +1,23 @@
-<div class="graph">
-    <h4>Number of products for category</h4>
+<section class="graph" [attr.aria-labelledby]="'doughnut-title-' + variant()">
+    <div class="graph-heading">
+        <h4 [id]="'doughnut-title-' + variant()">{{ title() }}</h4>
+        <p class="graph-subtitle">{{ subtitle() }}</p>
+    </div>
+    @if (error()) {
+    <div class="chart-state" role="alert">
+        <p class="chart-state-title error">Couldn't load this chart</p>
+        <p class="chart-state-text">Check your connection and try again.</p>
+    </div>
+    } @else if (loaded() && total() === 0) {
+    <div class="chart-state">
+        <p class="chart-state-title">{{ emptyTitle() }}</p>
+        <p class="chart-state-text">{{ emptyText() }}</p>
+    </div>
+    } @else {
     <div class="canvas-wrap">
         <!-- Chart.js draws the category breakdown on this canvas. -->
         <canvas baseChart [data]="chartData()" [type]="doughnutChartType" [options]="options()"
-            [plugins]="centerPlugins"></canvas>
+            [plugins]="centerPlugins" role="img" [attr.aria-label]="ariaLabel()"></canvas>
     </div>
-</div>
+    }
+</section>
